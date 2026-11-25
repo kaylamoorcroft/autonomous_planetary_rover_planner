@@ -1,0 +1,28 @@
+{
+  "mission_id": "alpha_exploration_01",
+  "map": {
+    "width": 5,
+    "height": 5,
+    "default_terrain": "smooth",
+    "rough_terrain_cells": [[1, 2], [2, 2], [3, 2], [0, 2]],
+    "impassable_cells": [[2, 1], [2, 3]]
+  },
+  "objects": {
+    "samples": [
+      {"id": "sample_alpha", "x": 0, "y": 4, "type": "hematite"},
+      {"id": "sample_beta", "x": 4, "y": 0, "type": "clay"}
+    ],
+    "comm_windows": [
+      {"start_time": 2, "end_time": 8},
+      {"start_time": 10, "end_time": 14},
+      {"start_time": 16, "end_time": 20},
+      {"start_time": 24, "end_time": 30}
+    ]
+  },
+  "rover_initial_state": {
+    "start_x": 0,
+    "start_y": 0,
+    "max_battery": 50,
+    "max_storage": 3
+  }
+}
