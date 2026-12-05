@@ -4,11 +4,11 @@
 time(0..horizon).
 
 % initial state (T = 0)
-rover_at(X, Y, 0) :- init_at(X, Y).
-sample_at(Sample, X, Y, 0) :- sample_init(Sample, X, Y).
-battery(Percent, 0) :- init_battery(Percent).
-max_battery(Percent):- init_battery(Percent).
-storage(Capacity, 0) :- init_storage(Capacity).
+%rover_at(X, Y, 0) :- init_at(X, Y).
+%sample_at(Sample, X, Y, 0) :- sample_init(Sample, X, Y).
+%battery(Percent, 0) :- init_battery(Percent).
+%max_battery(Percent):- init_battery(Percent).
+%storage(Capacity, 0) :- init_storage(Capacity).
 
 % helpers
 % if T is <> comm times
@@ -86,7 +86,7 @@ storage(C, T+1) :- storage(C, T), not capacity_changed(T), time(T), T < horizon.
 collected(S, T+1) :- collected(S, T), time(T), T < horizon.
 analyzed(S, T+1) :- analyzed(S, T), time(T), T < horizon.
 transmitted(S, T+1) :- transmitted(S, T), time(T), T < horizon.
-sample_at(S, X, Y, T+1) :- sample_at(S, X, Y, T), not collected(S, T), time(T), T < horizon.
+sample_at(S, X, Y, T+1) :- sample_at(S, X, Y, T), not do(collect_sample(S), T), time(T), T < horizon.
 
 
 % goal check - all samples must be collected, battery cannot die
@@ -102,6 +102,8 @@ sample_at(S, X, Y, T+1) :- sample_at(S, X, Y, T), not collected(S, T), time(T), 
 %#show target_terrain/2.
 #show in_comm_window/1.
 #show collected/2.
+#show analyzed/2.
+#show transmitted/2.
 #show sample_at/4.
 
 %#show rover_at/3.

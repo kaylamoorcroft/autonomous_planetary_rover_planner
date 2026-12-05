@@ -22,7 +22,7 @@
   "rover_initial_state": {
     "start_x": 0,
     "start_y": 0,
-    "max_battery": 50,
+    "max_battery": 100,
     "max_storage": 3
   }
 }
