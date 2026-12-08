@@ -6,13 +6,13 @@ def plot_replan_comparison(world, orig_timeline, new_timeline, event_t, blocked_
     titles = [f"1. Original Plan (Horizon = {len(orig_timeline)-1})",
               f"2. Replanned Detour (Event at T={event_t})"]
 
-    # Map terrain strings to integers for clean background coloring
+    # Map terrain strings to integers for background coloring
     terrain_code = {"smooth": 0, "rough": 1, "impassable": 2}
     grid = np.zeros((world["max_y"], world["max_x"]))
     for (x, y), t_type in world["terrain_map"].items():
         grid[y, x] = terrain_code[t_type]
 
-    # On the left panel, show the terrain BEFORE blocked_cell became impassable
+    # On left panel, show terrain before blocked_cell became impassable
     grid_before = grid.copy()
     bx, by = blocked_cell
     grid_before[by, bx] = 0  # smooth/passable before the rockslide
@@ -23,7 +23,6 @@ def plot_replan_comparison(world, orig_timeline, new_timeline, event_t, blocked_
 
     for idx, ax in enumerate(axes):
         bg = grid_before if idx == 0 else grid
-        # Light grey = smooth, tan = rough, dark almost black = impassable
         cmap = plt.matplotlib.colors.ListedColormap(["#f2f2f2", "#d9c29c", "#333333"])
         ax.imshow(bg, cmap=cmap, origin="lower", vmin=0, vmax=2)
 
@@ -40,12 +39,12 @@ def plot_replan_comparison(world, orig_timeline, new_timeline, event_t, blocked_
             ax.scatter(sx, sy, marker="*", s=220, color="gold", edgecolor="black", zorder=5, label="Sample" if (sx, sy) == list(orig_timeline[0]["sample_loc"].keys())[0] else "")
 
         if idx == 0:
-            # Left Panel: Full original trajectory
+            # Left Panel: original trajectory
             xs, ys = zip(*orig_path)
             ax.plot(xs, ys, linestyle="--", marker="o", color="#1f77b4", linewidth=2, markersize=5, label="Original Path", zorder=4)
             ax.scatter(xs[0], ys[0], marker="s", s=120, color="green", edgecolor="black", zorder=6, label="Start (0,0)")
         else:
-            # Right Panel: Executed prefix + Abandoned old suffix + New detour
+            # Right Panel: New detour
             px, py = zip(*executed_prefix)
             ax.plot(px, py, linestyle="-", marker="o", color="#1f77b4", linewidth=2.2, markersize=5, label="Executed (T=0..event)", zorder=4)
 
@@ -116,17 +115,14 @@ def plot_unsat_map(env, reason_label="UNSATISFIABLE Mission", filename="unsat_ma
 
     # Title with key resource constraints for your presentation slide
     windows_str = ", ".join(f"[{s},{e}]" for s, e in env.comm_windows) or "None"
-    ax.set_title(
-        f"{reason_label}\nBattery: {env.current_battery}% | Comm Windows: {windows_str}",
-        fontsize=10.5, fontweight="bold", color="#b00020", pad=10
-    )
+    ax.set_title(reason_label, fontsize=10.5, fontweight="bold", color="#b00020", pad=10)
     ax.set_xlabel("X Coordinate")
     ax.set_ylabel("Y Coordinate")
 
     plt.tight_layout()
     plt.savefig(filename, dpi=300)
     plt.close(fig)
-    print(f"📊 Saved UNSAT map plot to {filename}")
+    print(f"Saved UNSAT map plot to {filename}")
 
 def plot_scalability_results(
     grid_labels,
@@ -142,7 +138,7 @@ def plot_scalability_results(
     x = np.arange(len(grid_labels))
     width = 0.36
 
-    # --- Panel 1: Planning vs. Replanning Solve Time ---
+    # 1: Planning vs. Replanning Solve Time
     r1 = ax1.bar(x - width/2, init_times, width, label="Initial Plan", color="#1f77b4", edgecolor="black", linewidth=0.7)
     r2 = ax1.bar(x + width/2, replan_times, width, label="Replan (Post-Event)", color="#2ca02c", edgecolor="black", linewidth=0.7)
 
@@ -160,7 +156,7 @@ def plot_scalability_results(
         ax1.annotate(f"{h:.2f}s", xy=(rect.get_x() + rect.get_width()/2, h),
                      xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=7.5)
 
-    # --- Panel 2: Plan Horizon (Timesteps Solved) ---
+    # 2: Plan Horizon (Timesteps Solved) 
     h1 = ax2.bar(x - width/2, init_horizons, width, label="Initial Horizon (h)", color="#6baed6", edgecolor="black", linewidth=0.7)
     h2 = ax2.bar(x + width/2, replan_horizons, width, label="Replan Horizon (h)", color="#74c476", edgecolor="black", linewidth=0.7)
 
@@ -178,7 +174,7 @@ def plot_scalability_results(
         ax2.annotate(f"{val:.1f}", xy=(rect.get_x() + rect.get_width()/2, val),
                      xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=7.5)
 
-    # --- Panel 3: Mission & Replanning Success Rate ---
+    # 3: Mission & Replanning Success Rate 
     ax3.plot(x, init_success, marker="o", linewidth=2.2, markersize=7, color="#1f77b4", label="Initial Success (%)")
     ax3.plot(x, replan_success, marker="s", linestyle="--", linewidth=2.2, markersize=7, color="#ff7f0e", label="Replan Recovery (%)")
 
@@ -198,4 +194,4 @@ def plot_scalability_results(
     plt.tight_layout()
     plt.savefig(filename, dpi=300)
     plt.close(fig)
-    print(f"📈 Saved 3-panel scalability benchmark chart to {filename}")
+    print(f"Saved scalability benchmark chart to {filename}")

@@ -63,7 +63,6 @@ class RoverEnvironment:
             for y in range(height):
                 prob = random.random()
                 if (x,y) not in occupied and prob < obstacle_ratio:
-                    # if there is an obstacle, 60% chance it is rough terrain
                     if prob < obstacle_ratio:
                         impassable_cells.append([x,y])
                 elif prob < rough_ratio and prob > obstacle_ratio: # don't overwrite impassable
@@ -197,7 +196,7 @@ class RoverEnvironment:
 
         with open(filename, "w", encoding="utf-8") as f:
             json.dump(mission_spec, f, indent=2)
-        print(f"💾 Saved UNSAT mission to {filename}")
+        print(f"Saved UNSAT mission to {filename}")
         return filename
     
     def __repr__(self):
@@ -216,7 +215,7 @@ class RoverEnvironment:
 
 
 if __name__ == "__main__":
-    # Call your new factory method instead of loading mission.json
+    # Uncomment to generate random map instead of loading mission.json
     # env = RoverEnvironment.from_random(
     #     width=5, 
     #     height=5, 

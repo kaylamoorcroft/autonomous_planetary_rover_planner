@@ -1,21 +1,14 @@
 import clingo
-#import json
 from env_gen import RoverEnvironment
 import time
 import statistics
 from plots import plot_replan_comparison, plot_unsat_map, plot_scalability_results
-
-# Open the file and parse the JSON data into a Python object
-# with open("mission.json", "r", encoding="utf-8") as file:
-#     data = json.load(file)
 
 def create_world_map(env:RoverEnvironment):
     world = {
         "max_x": env.width,
         "max_y": env.height,
         "terrain_map": {},
-        #"comm_windows": data['objects']['comm_windows'],
-        #"storage": data['rover_initial_state']['max_storage']
     }
     for x in range(world['max_x']):
         for y in range(world['max_y']):
@@ -28,8 +21,6 @@ def create_world_map(env:RoverEnvironment):
 
     return world
 
-# Access values like a standard Python dictionary or list
-#print(data)
 # legend
 terrain_symbols = {
     "smooth": '.',
@@ -44,12 +35,9 @@ def render_frame(t, world, timeline, event_t=0):
     if timeline == None:
         return
     print()
-    # print(timeline[t])
-    # print()
     collected_samples = ', '.join(timeline[t]['collected'])
     # HUD
     hud_components = {
-        #'T': t,
         'Battery': str(timeline[t]['battery']) + '%',
         'Comm status': 'ONLINE' if timeline[t]['comm'] == 'yes' else 'BLACKOUT',
         'Samples held': collected_samples if collected_samples else "none",
@@ -109,28 +97,22 @@ def solve_with_iterative_horizon(max_horizon=5):
         result = ctl.solve(on_model=on_model)
         
         if result.satisfiable:
-            #print(f"✅ Plan found at horizon {h}!\n")
+            #print(f"Plan found at horizon {h}!\n")
             timeline = print_sorted_timeline(solution_symbols, h)
             return timeline # Stop searching once the shortest horizon succeeds
             
-    #print("❌ No plan found within max horizon.")
+    #print("No plan found within max horizon.")
 
 def print_sorted_timeline(symbols, horizon):
     # Organize symbols by time step T
     timeline = {t: {"position": None, "action": "DONE", "comm": "no", "collected": [], "analyzed": [], "transmitted": [], "sample_loc": {}} for t in range(horizon + 1)}
     
     for sym in symbols:
-        #print("DEBUG SYM:", repr(sym.name), sym)
         if sym.name == "rover_at":
             x = sym.arguments[0].number
             y = sym.arguments[1].number
             t = sym.arguments[2].number
             timeline[t]["position"] = (x,y)
-
-        # elif sym.name == "target_terrain":
-        #     terrain = str(sym.arguments[0])
-        #     t = sym.arguments[1].number
-        #     timeline[t]["terrain"] = terrain
             
         elif sym.name == "do":
             action = str(sym.arguments[0])
@@ -171,11 +153,11 @@ def print_sorted_timeline(symbols, horizon):
             timeline[t]["sample_loc"][(x,y)] = sample
 
     # Print chronologically from T=0 to T=horizon
-    for t in range(horizon + 1):
-        position = timeline[t]["position"]
-        action = timeline[t]["action"]
-        charge = timeline[t]["battery"]
-        comm = timeline[t]["comm"]
+    # for t in range(horizon + 1):
+    #     position = timeline[t]["position"]
+    #     action = timeline[t]["action"]
+    #     charge = timeline[t]["battery"]
+    #     comm = timeline[t]["comm"]
         # if "move" in action:
         #     terrain = timeline[t]["terrain"]
         #print(f"T={t:<2} | Battery={charge:>3}% | Comm: {comm:3} | Rover: {position} | Action: {action} ") # { "- " + terrain if "move" in action else ""}")
@@ -189,10 +171,6 @@ def solve_env(env:RoverEnvironment, max_h:int, init_plan_success=0, replan_succe
     with open(filename, "w", encoding="utf-8") as file:
         file.write(env.to_asp_facts())
 
-    #print(f"Facts written to {filename}")
-
-    #print(env)
-
     # create local world map
     world = create_world_map(env)
     if show_plan:
@@ -205,11 +183,6 @@ def solve_env(env:RoverEnvironment, max_h:int, init_plan_success=0, replan_succe
     # find plan for mission
     timeline = solve_with_iterative_horizon(max_horizon=max_h)
     if not timeline:
-        # print("\n❌ TRIAL FAILED! Generated Environment:")
-        # print(env)
-        # print("\n--- Contents of facts.lp ---")
-        # with open("facts.lp", "r", encoding="utf-8") as f:
-        #     print(f.read())
         saved_path = env.save_json(prefix="unsat_initial")
         plot_unsat_map(env, reason_label="Initial Plan UNSAT", filename=saved_path.replace(".json", ".png"))
         return init_plan_success, replan_success
@@ -231,7 +204,6 @@ def solve_env(env:RoverEnvironment, max_h:int, init_plan_success=0, replan_succe
                 else:
                     input("Press Enter for next step...")
                 render_frame(t, world, timeline)
-                #print(timeline[t])
             if t == event_t:
                 current_pos = timeline[event_t]["position"]
                 blocked_cell = None
@@ -251,9 +223,7 @@ def solve_env(env:RoverEnvironment, max_h:int, init_plan_success=0, replan_succe
                     if show_plan:
                         print(f"EVENT AT T={event_t}!!! Rockslide blocks cell {blocked_cell}!")
 
-                # use timeline[4] as rover's new initial state 
-                #print(f"rover state at T={event_t}:")
-                #print(timeline[event_t])
+                # use timeline[event_t] as rover's new initial state 
                 env.current_pos = timeline[event_t]["position"]
                 env.current_battery = int(timeline[event_t]["battery"])
                 env.current_storage = timeline[event_t]["storage"]
@@ -280,8 +250,6 @@ def solve_env(env:RoverEnvironment, max_h:int, init_plan_success=0, replan_succe
                 ]
 
                 # regenerate facts.lp
-                # print("new state:")
-                # print(env)
                 with open("facts.lp", "w", encoding="utf-8") as file:
                     file.write(env.to_asp_facts())
 
@@ -298,9 +266,7 @@ def solve_env(env:RoverEnvironment, max_h:int, init_plan_success=0, replan_succe
             if show_plan:
                 for t in range(0, len(new_timeline)):
                     input("Press Enter for next step...")
-                    # Optional: pass event_t + t if you want the HUD title to show real mission time (10, 11, 12...)
                     render_frame(t, world, new_timeline, event_t)
-                    #print(new_timeline[t])
                 plot_replan_comparison(create_world_map(env),timeline, new_timeline, event_t, blocked_cell)
         else:
             saved_path = env.save_json(prefix="unsat_replan")
@@ -310,7 +276,7 @@ def solve_env(env:RoverEnvironment, max_h:int, init_plan_success=0, replan_succe
 
         return init_plan_success, replan_success
 
-# Define your complexity tiers: (width, height, num_samples, obstacle_ratio, max_horizon)
+# Define complexity tiers: (width, height, num_samples, obstacle_ratio, max_horizon)
 tiers = [
     (5, 5, 1, 0.1, 25),
     (8, 8, 2, 0.15, 35),
@@ -321,19 +287,11 @@ tiers = [
 trials_per_tier = 5
 
 if __name__ == "__main__":
-    # generate environment
-    # env = RoverEnvironment('mission.json')
-    # solve_env(env)
-    width, height, num_samples, obstacle_ratio, max_horizon = tiers[1]
-    env = RoverEnvironment.from_random(
-                width=width,
-                height=height,
-                num_samples=num_samples,
-                obstacle_ratio=obstacle_ratio,
-                max_battery= (width + height)//2 * 25,   # scale battery so larger maps are solvable - calculated based off of 5x5 map having 100 max battery
-                max_storage=num_samples + 1
-            )
-    solve_env(env, max_horizon)
+    # generate environment - comment this out when doing scalability testing
+    env = RoverEnvironment('mission.json')
+    solve_env(env)
+
+    # Scalability testing - uncomment to generate plots and run benchmarking.
     # init_t = []
     # replan_t = []
     # init_h = []
