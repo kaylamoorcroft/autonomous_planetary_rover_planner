@@ -61,7 +61,7 @@ def plot_replan_comparison(world, orig_timeline, new_timeline, event_t, blocked_
         ax.set_title(titles[idx], fontsize=11, fontweight="bold", pad=10)
         ax.set_xlabel("X Coordinate")
         ax.set_ylabel("Y Coordinate")
-        ax.legend(loc="upper right", fontsize=7.5, framealpha=0.9)
+        ax.legend(loc="upper left", fontsize=7.5, framealpha=0.9, bbox_to_anchor=(1.02, 1))
 
     plt.tight_layout()
     plt.savefig(filename, dpi=300)
@@ -111,7 +111,7 @@ def plot_unsat_map(env, reason_label="UNSATISFIABLE Mission", filename="unsat_ma
         Patch(facecolor="#d9c29c", edgecolor="#bbbbbb", label="Rough"),
         Patch(facecolor="#333333", edgecolor="#bbbbbb", label="Impassable"),
     ]
-    ax.legend(handles=legend_handles, loc="upper right", fontsize=7.5, framealpha=0.92)
+    ax.legend(handles=legend_handles, loc="upper left", fontsize=7.5, framealpha=0.92, bbox_to_anchor=(1.02, 1))
 
     # Title with key resource constraints for your presentation slide
     windows_str = ", ".join(f"[{s},{e}]" for s, e in env.comm_windows) or "None"

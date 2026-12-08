@@ -289,7 +289,7 @@ trials_per_tier = 5
 if __name__ == "__main__":
     # generate environment - comment this out when doing scalability testing
     env = RoverEnvironment('mission.json')
-    solve_env(env)
+    solve_env(env, 30)
 
     # Scalability testing - uncomment to generate plots and run benchmarking.
     # init_t = []
